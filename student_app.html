@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduAI — Student App</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0d0f1a;
+    --surface: #141628;
+    --surface2: #1c1f35;
+    --border: rgba(255,255,255,0.08);
+    --text: #eef0ff;
+    --muted: #8b8fa8;
+    --accent: #6c63ff;
+    --accent2: #ff6b9d;
+    --green: #00d68f;
+    --orange: #ffaa00;
+    --font: 'Sora', sans-serif;
+    --mono: 'DM Mono', monospace;
+  }
+
+  body {
+    background: #0a0c18;
+    font-family: var(--font);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 16px 48px;
+  }
+
+  .page-title {
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+    margin-top: 8px;
+  }
+  .page-sub {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 32px;
+    text-align: center;
+  }
+  .page-sub span { color: var(--accent); }
+
+  /* Phone frame */
+  .phone-wrapper {
+    display: flex;
+    gap: 32px;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: flex-start;
+    max-width: 1200px;
+    width: 100%;
+  }
+
+  .screen-block {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .screen-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .phone {
+    width: 320px;
+    background: #111320;
+    border-radius: 44px;
+    border: 2px solid rgba(255,255,255,0.12);
+    overflow: hidden;
+    box-shadow: 0 40px 80px rgba(0,0,0,0.7), 0 0 0 1px rgba(255,255,255,0.04);
+    position: relative;
+  }
+
+  /* Notch */
+  .phone-notch {
+    width: 100%;
+    height: 44px;
+    background: #111320;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    border-bottom: 1px solid var(--border);
+  }
+  .notch-pill {
+    width: 90px;
+    height: 28px;
+    background: #0a0c18;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .notch-cam { width: 10px; height: 10px; background: #1a1d2e; border-radius: 50%; }
+  .status-bar {
+    position: absolute;
+    left: 20px; right: 20px;
+    top: 0; height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    font-family: var(--mono);
+  }
+
+  .screen-content {
+    background: var(--bg);
+    min-height: 620px;
+    overflow: hidden;
+  }
+
+  /* ===== SCREEN 1: HOME ===== */
+  .home-header {
+    background: linear-gradient(135deg, #1a1040 0%, #0f1628 100%);
+    padding: 16px 20px 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .home-header::after {
+    content: '';
+    position: absolute;
+    width: 180px; height: 180px;
+    background: radial-gradient(circle, rgba(108,99,255,0.3) 0%, transparent 70%);
+    top: -40px; right: -40px;
+    border-radius: 50%;
+  }
+  .home-greeting { font-size: 12px; color: var(--muted); font-weight: 400; }
+  .home-name { font-size: 20px; font-weight: 700; color: var(--text); margin-top: 2px; }
+  .home-name span { color: var(--accent); }
+  .home-streak {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(255,170,0,0.15);
+    border: 1px solid rgba(255,170,0,0.25);
+    border-radius: 20px;
+    padding: 4px 10px;
+    font-size: 11px;
+    color: var(--orange);
+    font-weight: 600;
+    margin-top: 8px;
+  }
+  .streak-fire { font-size: 13px; }
+
+  .score-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+    padding: 14px 16px;
+  }
+  .score-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 10px 8px;
+    text-align: center;
+  }
+  .score-val { font-size: 20px; font-weight: 700; color: var(--text); }
+  .score-val.green { color: var(--green); }
+  .score-val.accent { color: var(--accent); }
+  .score-val.orange { color: var(--orange); }
+  .score-lbl { font-size: 9px; color: var(--muted); margin-top: 2px; font-weight: 500; letter-spacing: 0.04em; }
+
+  .section-hdr {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 16px 6px;
+  }
+  .section-hdr-title { font-size: 13px; font-weight: 600; color: var(--text); }
+  .section-hdr-link { font-size: 11px; color: var(--accent); font-weight: 500; }
+
+  .subject-chips {
+    display: flex;
+    gap: 8px;
+    padding: 0 16px 12px;
+    overflow-x: auto;
+  }
+  .subject-chips::-webkit-scrollbar { display: none; }
+  .chip {
+    flex-shrink: 0;
+    padding: 8px 14px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    border: 1px solid;
+    cursor: pointer;
+  }
+  .chip-phy { background: rgba(108,99,255,0.12); border-color: rgba(108,99,255,0.3); color: #9b95ff; }
+  .chip-chem { background: rgba(0,214,143,0.1); border-color: rgba(0,214,143,0.25); color: var(--green); }
+  .chip-math { background: rgba(255,107,157,0.1); border-color: rgba(255,107,157,0.25); color: var(--accent2); }
+  .chip-bio { background: rgba(255,170,0,0.1); border-color: rgba(255,170,0,0.25); color: var(--orange); }
+
+  .recent-test {
+    margin: 0 16px 12px;
+    background: linear-gradient(135deg, rgba(108,99,255,0.15), rgba(108,99,255,0.05));
+    border: 1px solid rgba(108,99,255,0.2);
+    border-radius: 16px;
+    padding: 14px;
+  }
+  .rt-top { display: flex; justify-content: space-between; align-items: center; }
+  .rt-name { font-size: 13px; font-weight: 600; color: var(--text); }
+  .rt-score { font-size: 22px; font-weight: 700; color: var(--accent); }
+  .rt-bar-bg { height: 4px; background: rgba(255,255,255,0.08); border-radius: 4px; margin-top: 10px; }
+  .rt-bar-fill { height: 4px; background: var(--accent); border-radius: 4px; width: 72%; }
+  .rt-meta { font-size: 10px; color: var(--muted); margin-top: 6px; }
+
+  .quick-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding: 0 16px;
+  }
+  .qa-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+  }
+  .qa-icon {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .qa-icon-ai { background: rgba(108,99,255,0.2); }
+  .qa-icon-test { background: rgba(0,214,143,0.15); }
+  .qa-icon-book { background: rgba(255,170,0,0.15); }
+  .qa-icon-rank { background: rgba(255,107,157,0.15); }
+  .qa-text { font-size: 11px; font-weight: 600; color: var(--text); line-height: 1.3; }
+  .qa-sub { font-size: 9px; color: var(--muted); font-weight: 400; }
+
+  /* Bottom nav */
+  .bottom-nav {
+    display: flex;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 10px 0 14px;
+  }
+  .nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    font-size: 9px;
+    color: var(--muted);
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .nav-item.active { color: var(--accent); }
+  .nav-icon { font-size: 18px; }
+  .nav-dot {
+    width: 4px; height: 4px;
+    border-radius: 50%;
+    background: var(--accent);
+    margin-top: 1px;
+  }
+
+  /* ===== SCREEN 2: AI SOLVER ===== */
+  .ai-header {
+    padding: 14px 16px 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .back-btn {
+    width: 30px; height: 30px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; cursor: pointer;
+  }
+  .ai-title { font-size: 15px; font-weight: 700; }
+  .ai-badge {
+    margin-left: auto;
+    background: rgba(0,214,143,0.15);
+    border: 1px solid rgba(0,214,143,0.3);
+    border-radius: 20px;
+    padding: 3px 8px;
+    font-size: 9px;
+    color: var(--green);
+    font-weight: 600;
+  }
+
+  .chat-area {
+    padding: 14px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    flex: 1;
+  }
+
+  .msg {
+    max-width: 90%;
+    border-radius: 16px;
+    padding: 10px 13px;
+    font-size: 11.5px;
+    line-height: 1.55;
+  }
+  .msg-user {
+    align-self: flex-end;
+    background: var(--accent);
+    color: white;
+    border-bottom-right-radius: 4px;
+  }
+  .msg-ai {
+    align-self: flex-start;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-bottom-left-radius: 4px;
+  }
+
+  .msg-img {
+    width: 100%;
+    height: 80px;
+    background: linear-gradient(135deg, rgba(108,99,255,0.2), rgba(108,99,255,0.05));
+    border: 1px dashed rgba(108,99,255,0.4);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--accent);
+    font-weight: 500;
+    margin-bottom: 6px;
+  }
+
+  .step-item {
+    display: flex;
+    gap: 8px;
+    margin-top: 7px;
+  }
+  .step-num {
+    width: 18px; height: 18px;
+    background: rgba(108,99,255,0.2);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 9px;
+    font-weight: 700;
+    color: var(--accent);
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .step-text { font-size: 11px; color: var(--text); line-height: 1.5; }
+  .step-text .formula {
+    font-family: var(--mono);
+    font-size: 10px;
+    background: rgba(108,99,255,0.15);
+    padding: 2px 5px;
+    border-radius: 4px;
+    color: #b8b4ff;
+  }
+
+  .approach-box {
+    background: linear-gradient(135deg, rgba(255,170,0,0.12), rgba(255,170,0,0.04));
+    border: 1px solid rgba(255,170,0,0.25);
+    border-radius: 12px;
+    padding: 10px;
+    margin-top: 8px;
+  }
+  .approach-lbl { font-size: 9px; font-weight: 700; color: var(--orange); letter-spacing: 0.08em; margin-bottom: 4px; }
+  .approach-text { font-size: 10.5px; color: var(--text); line-height: 1.5; }
+
+  .ai-input-bar {
+    display: flex;
+    gap: 8px;
+    padding: 10px 14px 14px;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    align-items: center;
+  }
+  .ai-input {
+    flex: 1;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 9px 14px;
+    font-size: 11px;
+    color: var(--text);
+    font-family: var(--font);
+  }
+  .ai-btn {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .ai-btn-img { background: var(--surface2); border: 1px solid var(--border); }
+  .ai-btn-send { background: var(--accent); }
+
+  /* ===== SCREEN 3: PRACTICE ===== */
+  .prac-header {
+    background: linear-gradient(135deg, #0f1f0f, #0d1a14);
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .prac-title { font-size: 16px; font-weight: 700; color: var(--text); }
+  .prac-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
+  .prac-prog {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .prac-prog-bar {
+    flex: 1;
+    height: 5px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 5px;
+  }
+  .prac-prog-fill { height: 5px; background: var(--green); border-radius: 5px; width: 40%; }
+  .prac-prog-txt { font-size: 10px; color: var(--green); font-weight: 600; font-family: var(--mono); }
+
+  .q-card {
+    margin: 14px 14px 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 16px;
+  }
+  .q-meta {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .q-tag {
+    font-size: 9px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 20px;
+  }
+  .q-tag-phy { background: rgba(108,99,255,0.15); color: #9b95ff; }
+  .q-tag-med { background: rgba(255,170,0,0.12); color: var(--orange); }
+  .q-text { font-size: 12px; color: var(--text); line-height: 1.6; }
+  .q-formula {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: #b8b4ff;
+    text-align: center;
+    background: rgba(108,99,255,0.08);
+    border-radius: 10px;
+    padding: 10px;
+    margin: 10px 0;
+  }
+
+  .options-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+    padding: 0 14px;
+    margin-bottom: 10px;
+  }
+  .opt {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 11px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .opt.correct { border-color: var(--green); background: rgba(0,214,143,0.08); }
+  .opt.wrong { border-color: #ff4d6d; background: rgba(255,77,109,0.08); }
+  .opt-label {
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 9px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .opt.correct .opt-label { background: var(--green); border-color: var(--green); color: #000; }
+  .opt.wrong .opt-label { background: #ff4d6d; border-color: #ff4d6d; color: white; }
+  .opt-text { font-size: 11px; color: var(--text); }
+
+  .ask-ai-strip {
+    margin: 0 14px 12px;
+    background: rgba(108,99,255,0.1);
+    border: 1px solid rgba(108,99,255,0.2);
+    border-radius: 12px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .ask-ai-text { font-size: 11px; color: var(--accent); font-weight: 500; }
+  .ask-ai-btn {
+    margin-left: auto;
+    background: var(--accent);
+    color: white;
+    border-radius: 20px;
+    padding: 5px 12px;
+    font-size: 10px;
+    font-weight: 600;
+  }
+
+  .prac-nav {
+    display: flex;
+    gap: 8px;
+    padding: 0 14px 6px;
+  }
+  .pnav-btn {
+    flex: 1;
+    padding: 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    text-align: center;
+    cursor: pointer;
+  }
+  .pnav-prev { background: var(--surface); border: 1px solid var(--border); color: var(--muted); }
+  .pnav-next { background: var(--accent); color: white; }
+
+</style>
+</head>
+<body>
+  <p class="page-title">EduAI — JEE / NEET Coaching App</p>
+  <h1 class="page-sub">Student App <span>Preview</span></h1>
+
+  <div class="phone-wrapper">
+
+    <!-- SCREEN 1: HOME -->
+    <div class="screen-block">
+      <span class="screen-label">Home Dashboard</span>
+      <div class="phone">
+        <div class="phone-notch">
+          <div class="status-bar">
+            <span>9:41</span>
+            <span>●●●</span>
+          </div>
+          <div class="notch-pill"><div class="notch-cam"></div></div>
+        </div>
+        <div class="screen-content">
+          <div class="home-header">
+            <div class="home-greeting">Good morning 👋</div>
+            <div class="home-name">Rahul <span>Sharma</span></div>
+            <div class="home-streak"><span class="streak-fire">🔥</span> 14-day streak</div>
+          </div>
+
+          <div class="score-cards">
+            <div class="score-card">
+              <div class="score-val green">84%</div>
+              <div class="score-lbl">Accuracy</div>
+            </div>
+            <div class="score-card">
+              <div class="score-val accent">247</div>
+              <div class="score-lbl">Qs Solved</div>
+            </div>
+            <div class="score-card">
+              <div class="score-val orange">#12</div>
+              <div class="score-lbl">Rank</div>
+            </div>
+          </div>
+
+          <div class="section-hdr">
+            <span class="section-hdr-title">Subjects</span>
+            <span class="section-hdr-link">View all</span>
+          </div>
+          <div class="subject-chips">
+            <div class="chip chip-phy">⚡ Physics</div>
+            <div class="chip chip-chem">🧪 Chemistry</div>
+            <div class="chip chip-math">∑ Maths</div>
+            <div class="chip chip-bio">🧬 Biology</div>
+          </div>
+
+          <div class="section-hdr">
+            <span class="section-hdr-title">Last Test Result</span>
+          </div>
+          <div class="recent-test">
+            <div class="rt-top">
+              <div>
+                <div class="rt-name">JEE Mock #8 · Physics</div>
+                <div class="rt-meta">Completed 2 hours ago · 30 questions</div>
+              </div>
+              <div class="rt-score">72%</div>
+            </div>
+            <div class="rt-bar-bg"><div class="rt-bar-fill"></div></div>
+          </div>
+
+          <div class="section-hdr">
+            <span class="section-hdr-title">Quick Actions</span>
+          </div>
+          <div class="quick-actions">
+            <div class="qa-btn">
+              <div class="qa-icon qa-icon-ai">🤖</div>
+              <div>
+                <div class="qa-text">Ask AI</div>
+                <div class="qa-sub">Solve any question</div>
+              </div>
+            </div>
+            <div class="qa-btn">
+              <div class="qa-icon qa-icon-test">📝</div>
+              <div>
+                <div class="qa-text">Mock Test</div>
+                <div class="qa-sub">Full JEE pattern</div>
+              </div>
+            </div>
+            <div class="qa-btn">
+              <div class="qa-icon qa-icon-book">📖</div>
+              <div>
+                <div class="qa-text">Practice</div>
+                <div class="qa-sub">Chapter-wise</div>
+              </div>
+            </div>
+            <div class="qa-btn">
+              <div class="qa-icon qa-icon-rank">🏆</div>
+              <div>
+                <div class="qa-text">Leaderboard</div>
+                <div class="qa-sub">Your batch rank</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="bottom-nav">
+          <div class="nav-item active">
+            <div class="nav-icon">🏠</div>
+            <span>Home</span>
+            <div class="nav-dot"></div>
+          </div>
+          <div class="nav-item">
+            <div class="nav-icon">📖</div>
+            <span>Practice</span>
+          </div>
+          <div class="nav-item">
+            <div class="nav-icon">🤖</div>
+            <span>AI Solve</span>
+          </div>
+          <div class="nav-item">
+            <div class="nav-icon">📊</div>
+            <span>Stats</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCREEN 2: AI SOLVER -->
+    <div class="screen-block">
+      <span class="screen-label">AI Question Solver</span>
+      <div class="phone">
+        <div class="phone-notch">
+          <div class="status-bar"><span>9:41</span><span>●●●</span></div>
+          <div class="notch-pill"><div class="notch-cam"></div></div>
+        </div>
+        <div class="screen-content" style="display:flex;flex-direction:column;">
+          <div class="ai-header">
+            <div class="back-btn">←</div>
+            <div class="ai-title">AI Solver</div>
+            <div class="ai-badge">● Online</div>
+          </div>
+          <div class="chat-area" style="overflow-y:auto;max-height:520px;">
+            <div class="msg msg-user">
+              <div class="msg-img">📷 &nbsp; question_photo.jpg uploaded</div>
+              A particle moves in a circle of radius R. The centripetal acceleration at speed v is?
+            </div>
+
+            <div class="msg msg-ai">
+              <div style="font-size:10px;color:var(--green);font-weight:700;margin-bottom:6px;">✦ STEP-BY-STEP SOLUTION</div>
+
+              <div class="step-item">
+                <div class="step-num">1</div>
+                <div class="step-text">Centripetal acceleration formula: <span class="formula">a = v²/R</span></div>
+              </div>
+              <div class="step-item">
+                <div class="step-num">2</div>
+                <div class="step-text">This acceleration always points <b>towards the center</b> of the circle</div>
+              </div>
+              <div class="step-item">
+                <div class="step-num">3</div>
+                <div class="step-text">Direction: radially inward (centripetal = "center-seeking")</div>
+              </div>
+
+              <div class="approach-box">
+                <div class="approach-lbl">⚡ QUICK APPROACH</div>
+                <div class="approach-text">Remember: <span style="color:var(--orange);font-weight:600;">a = v²/R</span>. If question gives ω instead of v, use <span style="color:var(--accent);font-family:var(--mono);font-size:10px;">a = ω²R</span>. Both forms appear in JEE.</div>
+              </div>
+            </div>
+          </div>
+          <div class="ai-input-bar">
+            <div class="ai-btn ai-btn-img">📷</div>
+            <input class="ai-input" placeholder="Type a question or upload photo..." />
+            <div class="ai-btn ai-btn-send">↑</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCREEN 3: PRACTICE -->
+    <div class="screen-block">
+      <span class="screen-label">Practice Mode</span>
+      <div class="phone">
+        <div class="phone-notch">
+          <div class="status-bar"><span>9:41</span><span>●●●</span></div>
+          <div class="notch-pill"><div class="notch-cam"></div></div>
+        </div>
+        <div class="screen-content">
+          <div class="prac-header">
+            <div class="prac-title">Physics — Ch.5: Laws of Motion</div>
+            <div class="prac-sub">JEE Advanced Pattern · 20 Questions</div>
+            <div class="prac-prog">
+              <div class="prac-prog-bar"><div class="prac-prog-fill"></div></div>
+              <div class="prac-prog-txt">8/20</div>
+            </div>
+          </div>
+
+          <div class="q-card">
+            <div class="q-meta">
+              <span class="q-tag q-tag-phy">Physics</span>
+              <span class="q-tag q-tag-med">Medium</span>
+            </div>
+            <div class="q-text">A block of mass m is placed on a frictionless surface. A horizontal force F is applied. The acceleration of the block is:</div>
+            <div class="q-formula">a = F/m &nbsp;·&nbsp; (Newton's 2nd Law)</div>
+          </div>
+
+          <div class="options-grid">
+            <div class="opt correct">
+              <div class="opt-label">A</div>
+              <div class="opt-text">F/m</div>
+            </div>
+            <div class="opt wrong">
+              <div class="opt-label">B</div>
+              <div class="opt-text">m/F</div>
+            </div>
+            <div class="opt">
+              <div class="opt-label">C</div>
+              <div class="opt-text">F·m</div>
+            </div>
+            <div class="opt">
+              <div class="opt-label">D</div>
+              <div class="opt-text">F²/m</div>
+            </div>
+          </div>
+
+          <div class="ask-ai-strip">
+            <span style="font-size:16px">🤖</span>
+            <div class="ask-ai-text">Not clear? Ask AI to explain</div>
+            <div class="ask-ai-btn">Ask AI →</div>
+          </div>
+
+          <div class="prac-nav">
+            <div class="pnav-btn pnav-prev">← Prev</div>
+            <div class="pnav-btn pnav-next">Next →</div>
+          </div>
+        </div>
+        <div class="bottom-nav">
+          <div class="nav-item"><div class="nav-icon">🏠</div><span>Home</span></div>
+          <div class="nav-item active"><div class="nav-icon">📖</div><span>Practice</span><div class="nav-dot"></div></div>
+          <div class="nav-item"><div class="nav-icon">🤖</div><span>AI Solve</span></div>
+          <div class="nav-item"><div class="nav-icon">📊</div><span>Stats</span></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</body>
+</html>
